@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notizen</title>
+<meta name="description" content="Schlichte Notizen-App mit Priorität, Nummerierung und Abgleich zwischen PC und Handy.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16181b" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f7,#101113);--fl:light-dark(#ffffff,#16181b);--ink:light-dark(#1d2024,#e7e9ec);
+--mute:light-dark(#6a717b,#959ba4);--line:light-dark(#e3e6ea,#272a2f);--hov:light-dark(#f0f2f5,#1e2125);
+--akz:light-dark(#2f63d8,#7aa5ff);--akzbg:light-dark(#eaf0fd,#1c2638);--akzink:light-dark(#ffffff,#0f1420);
+--p3:light-dark(#d23b30,#ff7b70);--p2:light-dark(#d98a00,#f2b445);--p1:light-dark(#5b8bd9,#86a9e6);
+--schatten:0 1px 2px light-dark(#0000000d,#0000004d)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--akz);outline-offset:2px}
+svg{flex:none}
+
+/* Kopf */
+header{background:var(--fl);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px 12px 8px 18px;flex:none}
+header h1{font-size:21px;line-height:1.1;margin:0;font-weight:700;letter-spacing:-.015em}
+#status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-right:auto;background:none;border:0;padding:6px 8px;border-radius:8px;min-height:36px}
+#status:hover{background:var(--hov)}
+#status i{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+#status.ok i{background:#22a35a}#status.warn i{background:#e07b16}
+.knopf{background:var(--akz);color:var(--akzink);border:0;border-radius:10px;padding:0 16px;min-height:42px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.knopf.zweit{background:var(--hov);color:var(--ink)}
+.ico{background:none;border:0;border-radius:10px;min-width:44px;min-height:44px;display:inline-grid;place-items:center;color:var(--ink)}
+.ico:hover{background:var(--hov)}
+.ico svg{width:21px;height:21px}
+.ico.an{color:var(--akz);background:var(--akzbg)}
+
+main{flex:1;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);min-height:0}
+
+/* Liste */
+#liste{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.werkzeug{padding:12px 12px 4px;display:grid;gap:8px}
+.suche{position:relative}
+.suche svg{position:absolute;left:12px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--mute);pointer-events:none}
+.suche input{width:100%;min-height:44px;border:1px solid var(--line);background:var(--fl);border-radius:10px;padding:0 12px 0 38px;font-size:16px}
+.sort{display:flex;gap:4px;background:var(--hov);border-radius:10px;padding:3px}
+.sort button{flex:1;border:0;background:none;border-radius:8px;min-height:34px;font-size:14px;color:var(--mute);font-weight:500}
+.sort button[aria-pressed=true]{background:var(--fl);color:var(--ink);box-shadow:var(--schatten);font-weight:600}
+#eintraege{overflow-y:auto;flex:1;padding:4px 12px 96px}
+#eintraege h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 4px 6px;text-transform:none}
+.item{display:block;width:100%;text-align:left;background:var(--fl);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:0 0 7px;box-shadow:var(--schatten)}
+.item:hover{border-color:light-dark(#cdd2d9,#363a40)}
+.item.on{border-color:var(--akz);box-shadow:0 0 0 1px var(--akz)}
+.item b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item>span{display:block;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:12.5px;margin-top:5px}
+.meta svg{width:13px;height:13px}
+.prio{display:inline-flex;align-items:center;gap:5px;font-weight:600}
+.prio::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.p3{color:var(--p3)}.p2{color:var(--p2)}.p1{color:var(--p1)}
+.leer{color:var(--mute);padding:28px 12px;text-align:center}
+.stand{font-size:12px;color:var(--mute);padding:8px 16px;border-top:1px solid var(--line)}
+
+/* Editor */
+#editor{display:flex;flex-direction:column;min-height:0;background:var(--fl)}
+.leiste{display:flex;align-items:center;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.leiste time{color:var(--mute);font-size:13px;margin-right:auto;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#zurueck{display:none}
+#loeschen{color:var(--p3)}
+.schreib{flex:1;overflow-y:auto;display:flex;flex-direction:column;padding:20px clamp(16px,4vw,56px) 40px;width:100%;max-width:880px}
+#titel{border:0;background:none;font-size:26px;font-weight:700;letter-spacing:-.015em;line-height:1.2;padding:2px 0 12px;outline:none}
+.prioWahl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.prioWahl button{border:1px solid var(--line);background:none;border-radius:999px;min-height:34px;padding:0 13px;font-size:14px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.prioWahl button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.prioWahl button[data-p="0"]{--c:var(--ink)}
+.prioWahl button[data-p="0"]::before{display:none}
+.prioWahl button.p1{--c:var(--p1)}.prioWahl button.p2{--c:var(--p2)}.prioWahl button.p3{--c:var(--p3)}
+.prioWahl button[aria-pressed=true]{color:var(--c);border-color:var(--c);background:var(--hov);font-weight:600}
+#text{border:0;background:none;flex:1;min-height:55vh;resize:none;font-size:17px;line-height:1.7;outline:none;padding:0}
+#titel::placeholder,#text::placeholder{color:var(--mute)}
+#nichts{flex:1;display:grid;place-content:center;justify-items:center;gap:16px;color:var(--mute);text-align:center;padding:24px}
+#nichts svg{width:72px;height:72px;opacity:.5}
+
+/* schwebender Plus-Knopf (Handy) */
+#fab{display:none;position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:18px;background:var(--akz);color:var(--akzink);border:0;box-shadow:0 6px 18px #0003;place-items:center;z-index:3}
+#fab svg{width:26px;height:26px}
+
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 0;background:var(--ink);color:var(--fl);border-radius:12px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:12px;box-shadow:0 6px 24px #0004;z-index:5;max-width:calc(100vw - 32px)}
+#toast.zeig{display:flex}
+#toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast button{background:none;border:0;color:var(--akz);font-weight:700;min-height:40px;padding:0 12px;filter:brightness(1.4)}
+
+dialog{border:0;border-radius:16px;padding:22px;max-width:min(420px,calc(100vw - 32px));background:var(--fl);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0006}
+dialog h3{margin:0 0 8px;font-size:19px}
+dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.reihe{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+@media(max-width:760px){
+ main{grid-template-columns:minmax(0,1fr)}
+ #editor{display:none}
+ body.edit #liste,body.edit header,body.edit #fab{display:none}
+ body.edit #editor{display:flex}
+ #zurueck{display:inline-grid}
+ #liste{border-right:0}
+ #neu{display:none}
+ #fab{display:grid}
+ .schreib{padding-top:14px}
+ #titel{font-size:23px}
+}
+@media(prefers-reduced-motion:no-preference){.item,.sort button{transition:background .12s,border-color .12s}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Notizen</h1>
+ <button id="status" aria-label="Abgleich und Konto"><i></i><span>Startet …</span></button>
+ <button class="knopf" id="neu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Neue Notiz</button>
+</header>
+<main>
+ <section id="liste">
+  <div class="werkzeug">
+   <label class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="suche" type="search" placeholder="Suchen" aria-label="Notizen durchsuchen"></label>
+   <div class="sort" role="group" aria-label="Sortieren">
+    <button data-s="zeit" aria-pressed="true">Neueste</button>
+    <button data-s="prio" aria-pressed="false">Priorität</button>
+    <button data-s="abc" aria-pressed="false">A–Z</button>
+   </div>
+  </div>
+  <div id="eintraege"><p class="leer">Lädt …</p></div>
+  <div class="stand">Stand 12.12.2026 · Vorschlag 2</div>
+ </section>
+ <section id="editor">
+  <div id="nichts">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5" stroke-linecap="round"/></svg>
+   <div>Wähle links eine Notiz aus<br>oder lege eine neue an.</div>
+  </div>
+  <div id="offen" hidden style="display:contents">
+   <div class="leiste">
+    <button class="ico" id="zurueck" aria-label="Zurück zur Liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <time id="zeit"></time>
+    <button class="ico" id="nummer" aria-label="Nummerieren" title="Zeilen nummerieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1V9M3.6 14.2c.3-.7 1-1.2 1.8-1.2 1 0 1.6.6 1.6 1.4 0 1.3-3.4 2.4-3.4 3.6H7" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+    <button class="ico" id="pin" aria-label="Anheften" title="Oben anheften"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8" stroke-linecap="round"/></svg></button>
+    <button class="ico" id="loeschen" aria-label="Löschen" title="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+   </div>
+   <div class="schreib">
+    <input id="titel" placeholder="Titel" aria-label="Titel" autocomplete="off" enterkeyhint="next">
+    <div class="prioWahl" role="group" aria-label="Priorität">
+     <button data-p="0">Keine</button>
+     <button data-p="1" class="p1">Niedrig</button>
+     <button data-p="2" class="p2">Mittel</button>
+     <button data-p="3" class="p3">Hoch</button>
+    </div>
+    <textarea id="text" placeholder="Notiz schreiben …" aria-label="Notiztext"></textarea>
+   </div>
+  </div>
+ </section>
+</main>
+<button id="fab" aria-label="Neue Notiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<div id="toast" role="status"><span id="toastText"></span><button id="rueck">Rückgängig</button></div>
+
+<dialog id="konto">
+ <h3 id="kTitel">Abgleich</h3>
+ <p id="kText"></p>
+ <div class="reihe">
+  <button class="knopf zweit" id="kZu">Schließen</button>
+  <button class="knopf" id="kAktion"></button>
+ </div>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const PIN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M11 13h2v8h-2z"/></svg>';
+const PRIO = ['', 'Niedrig', 'Mittel', 'Hoch'];
+
+/* Firebase-Projekt des Kalorien-Trackers (gleiche Google-Anmeldung); Notizen liegen unter nutzer/{uid}/notizen */
+const CFG = {
+  apiKey: 'AIzaSyA1PCxZbYn1y2klv6ULf7IcQtr375MSEXc',
+  authDomain: 'fitness-app-4e1a8.firebaseapp.com',
+  projectId: 'fitness-app-4e1a8',
+  storageBucket: 'fitness-app-4e1a8.firebasestorage.app',
+  messagingSenderId: '211569959646',
+  appId: '1:211569959646:web:7fcb3920571d9f3753984f'
+};
+const FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
+/* Im Testfenster (localhost / Datei) nie mit der echten Cloud verbinden */
+const imTest = location.protocol === 'file:' || location.protocol === 'data:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const gesperrt = imTest && !/[?&]cloudtest\b/.test(location.search);
+
+const notes = new Map(), pending = new Map();
+let cur = null, suche = '', geladen = false, sortierung = 'zeit';
+let modus = 'start'; /* start | lokal | cloud */
+let fb = null, nutzer = null, col = null, abmeldenSnap = null, wartend = false, ausCache = false, fehlerText = '';
+try { sortierung = localStorage.getItem('notizen-sortierung') || 'zeit'; } catch {}
+
+/* ---------- lokaler Speicher (ohne Anmeldung) ---------- */
+const LKEY = 'notizen-lokal';
+const lokalLesen = () => { try { return JSON.parse(localStorage.getItem(LKEY)) || {}; } catch { return {}; } };
+const lokalSchreiben = o => { try { localStorage.setItem(LKEY, JSON.stringify(o)); } catch {} };
+
+function speichern(n){
+  const { neu, ...d } = n;
+  if (modus === 'cloud'){ fb.fs.setDoc(fb.fs.doc(col, n.id), d).catch(fehler); }
+  else { const o = lokalLesen(); o[n.id] = d; lokalSchreiben(o); }
+}
+function entfernen(id){
+  if (modus === 'cloud') fb.fs.deleteDoc(fb.fs.doc(col, id)).catch(fehler);
+  else { const o = lokalLesen(); delete o[id]; lokalSchreiben(o); }
+}
+function fehler(e){ fehlerText = (e && e.code === 'permission-denied') ? 'Zugriff verweigert' : 'Fehler beim Abgleich'; zeigeStatus(); }
+
+/* ---------- Status oben ---------- */
+function status(t, art){ const s = $('#status'); s.className = art || ''; s.querySelector('span').textContent = t; }
+function zeigeStatus(){
+  if (fehlerText) return status(fehlerText, 'warn');
+  if (modus === 'start') return status('Startet …');
+  if (modus === 'lokal') return status(gesperrt ? 'Testmodus, ohne Abgleich' : 'Nur dieses Gerät · Anmelden', 'warn');
+  if (pending.size) return status('Speichert …');
+  if (wartend && !navigator.onLine) return status('Offline · wird nachgeholt', 'warn');
+  if (wartend) return status('Gleicht ab …');
+  status(navigator.onLine ? 'Abgeglichen' : 'Offline', navigator.onLine ? 'ok' : 'warn');
+}
+addEventListener('online', zeigeStatus); addEventListener('offline', zeigeStatus);
+
+/* ---------- Hilfen ---------- */
+const titelVon = n => (n.title || '').trim() || (n.text || '').trim().split('\n')[0].slice(0, 60) || 'Neue Notiz';
+const leer = n => !(n.title || '').trim() && !(n.text || '').trim();
+function zeitText(t){
+  const d = new Date(t), h = new Date();
+  const uhr = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === h.toDateString()) return 'Heute, ' + uhr;
+  const g = new Date(h); g.setDate(h.getDate() - 1);
+  if (d.toDateString() === g.toDateString()) return 'Gestern, ' + uhr;
+  return d.toLocaleDateString('de-DE', d.getFullYear() === h.getFullYear() ? { day: 'numeric', month: 'short' } : { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const sauber = d => ({ id: d.id, title: d.title || '', text: d.text || '', prio: +d.prio || 0, pinned: !!d.pinned, created: d.created || d.updated || Date.now(), updated: d.updated || Date.now() });
+
+/* ---------- Liste ---------- */
+const SORT = {
+  zeit: (a, b) => b.updated - a.updated,
+  prio: (a, b) => (b.prio - a.prio) || (b.updated - a.updated),
+  abc: (a, b) => titelVon(a).localeCompare(titelVon(b), 'de', { numeric: true, sensitivity: 'base' })
+};
+function zeichneListe(){
+  if (!geladen) return;
+  const box = $('#eintraege');
+  const q = suche.toLowerCase();
+  const alle = [...notes.values()]
+    .filter(n => !(n.neu && leer(n)) || n.id === cur)
+    .filter(n => !q || (n.title + '\n' + n.text).toLowerCase().includes(q))
+    .sort(SORT[sortierung]);
+  box.replaceChildren();
+  if (!alle.length){
+    const p = document.createElement('p'); p.className = 'leer';
+    p.textContent = q ? 'Nichts gefunden.' : 'Noch keine Notizen. Mit „+“ legst du eine an.';
+    box.append(p); return;
+  }
+  const gep = alle.filter(n => n.pinned), rest = alle.filter(n => !n.pinned);
+  const gruppe = (name, liste) => {
+    if (!liste.length) return;
+    if (gep.length){ const h = document.createElement('h2'); h.textContent = name; box.append(h); }
+    for (const n of liste){
+      const b = document.createElement('button');
+      b.className = 'item' + (n.id === cur ? ' on' : ''); b.dataset.id = n.id;
+      const t = document.createElement('b'); t.textContent = titelVon(n);
+      const zeilen = (n.text || '').split('\n').map(z => z.trim()).filter(Boolean);
+      const s = document.createElement('span'); s.textContent = ((n.title || '').trim() ? zeilen[0] : zeilen[1]) || ' ';
+      const m = document.createElement('div'); m.className = 'meta';
+      if (n.prio){ const p = document.createElement('span'); p.className = 'prio p' + n.prio; p.textContent = PRIO[n.prio]; m.append(p); }
+      if (n.pinned) m.insertAdjacentHTML('beforeend', PIN);
+      m.append(zeitText(n.updated));
+      b.append(t, s, m); box.append(b);
+    }
+  };
+  gruppe('Angeheftet', gep); gruppe('Notizen', rest);
+}
+function setzeSortierung(s){
+  sortierung = SORT[s] ? s : 'zeit';
+  try { localStorage.setItem('notizen-sortierung', sortierung); } catch {}
+  document.querySelectorAll('.sort button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === sortierung));
+  zeichneListe();
+}
+
+/* ---------- Editor ---------- */
+function fuelle(n){
+  for (const [el, wert] of [[$('#titel'), n.title || ''], [$('#text'), n.text || '']]){
+    if (el.value === wert) continue;
+    const fokus = document.activeElement === el, a = el.selectionStart, e = el.selectionEnd;
+    el.value = wert;
+    if (fokus) el.setSelectionRange(Math.min(a, wert.length), Math.min(e, wert.length));
+  }
+  $('#zeit').textContent = n.neu ? 'Neue Notiz' : 'Geändert: ' + zeitText(n.updated);
+  $('#pin').classList.toggle('an', !!n.pinned);
+  $('#pin').setAttribute('aria-pressed', !!n.pinned);
+  document.querySelectorAll('.prioWahl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === (n.prio || 0)));
+}
+function oeffne(id, fokus){
+  weg(id);
+  cur = id;
+  $('#nichts').hidden = true; $('#offen').hidden = false;
+  document.body.classList.add('edit');
+  if (!(history.state && history.state.notiz)) try { history.pushState({ notiz: 1 }, ''); } catch {}
+  fuelle(notes.get(id));
+  zeichneListe();
+  if (fokus) $(fokus).focus();
+}
+function schliesse(){
+  weg(null);
+  cur = null;
+  $('#offen').hidden = true; $('#nichts').hidden = false;
+  document.body.classList.remove('edit');
+  zeichneListe();
+}
+/* Eine leer verlassene Notiz verschwindet wieder */
+function weg(naechste){
+  if (!cur || cur === naechste) return;
+  const n = notes.get(cur);
+  if (n && leer(n)){
+    notes.delete(cur); clearTimeout(pending.get(cur)); pending.delete(cur);
+    if (!n.neu) entfernen(cur);
+  }
+}
+function geaendert(){
+  const n = notes.get(cur); if (!n) return;
+  n.title = $('#titel').value; n.text = $('#text').value; n.updated = Date.now();
+  plane(cur); zeichneListe();
+  $('#zeit').textContent = 'Geändert: ' + zeitText(n.updated);
+}
+function plane(id, sofort){
+  clearTimeout(pending.get(id));
+  pending.set(id, setTimeout(() => schreibe(id), sofort ? 0 : 600));
+  zeigeStatus();
+}
+function schreibe(id){
+  pending.delete(id);
+  const n = notes.get(id);
+  if (n && !(leer(n) && n.neu)){ speichern(n); n.neu = false; }
+  zeigeStatus();
+}
+function allesSchreiben(){ for (const id of [...pending.keys()]) { clearTimeout(pending.get(id)); schreibe(id); } }
+addEventListener('pagehide', allesSchreiben);
+document.addEventListener('visibilitychange', () => { if (document.hidden) allesSchreiben(); });
+
+/* ---------- Nummerierung im Text ---------- */
+const NR = /^(\s*)(\d+)[.)] /;
+/* zählt jeden zusammenhängenden Block nummerierter Zeilen neu von 1 an */
+function neuZaehlen(text){
+  let i = 0;
+  return text.split('\n').map(z => {
+    const m = z.match(NR);
+    if (!m){ i = 0; return z; }
+    return m[1] + (++i) + '. ' + z.slice(m[0].length);
+  }).join('\n');
+}
+function textSetzen(t, neu, caret){
+  /* ganzen Text tauschen, Cursor an die passende Stelle */
+  t.value = neu; t.setSelectionRange(caret, caret); geaendert();
+}
+function caretNachZaehlen(alt, neu, caret){
+  /* Zeile + Spalte bleiben, Längenänderung der Nummern davor wird ausgeglichen */
+  const vor = alt.slice(0, caret).split('\n'), zeile = vor.length - 1, spalte = vor[zeile].length;
+  const az = alt.split('\n'), nz = neu.split('\n');
+  let pos = 0; for (let k = 0; k < zeile; k++) pos += nz[k].length + 1;
+  return pos + Math.max(0, spalte + (nz[zeile].length - az[zeile].length));
+}
+function einfuegen(t, s){
+  t.focus();
+  if (!document.execCommand('insertText', false, s)) t.setRangeText(s, t.selectionStart, t.selectionEnd, 'end');
+}
+$('#nummer').addEventListener('click', () => {
+  const t = $('#text'), v = t.value;
+  let a = v.lastIndexOf('\n', t.selectionStart - 1) + 1;
+  let e = t.selectionEnd > t.selectionStart && v[t.selectionEnd - 1] === '\n' ? t.selectionEnd - 1 : v.indexOf('\n', t.selectionEnd);
+  if (e < 0) e = v.length;
+  const zeilen = v.slice(a, e).split('\n');
+  const voll = zeilen.filter(z => z.trim());
+  const ab = voll.length && voll.every(z => NR.test(z));
+  const neu = zeilen.map(z => ab ? z.replace(NR, '$1') : (z.trim() ? '1. ' + z.replace(NR, '$1').trimStart() : z));
+  if (!voll.length) neu[0] = '1. ';
+  t.setSelectionRange(a, e);
+  einfuegen(t, neu.join('\n'));
+  const nachher = t.value, caret = t.selectionEnd, gezaehlt = neuZaehlen(nachher);
+  if (gezaehlt !== nachher) textSetzen(t, gezaehlt, caretNachZaehlen(nachher, gezaehlt, caret));
+  else geaendert();
+});
+/* Enter in einer nummerierten Zeile: nächste Nummer; Enter in leerer Nummernzeile: Liste beenden */
+$('#text').addEventListener('beforeinput', e => {
+  if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+  const t = e.target, v = t.value, p = t.selectionStart;
+  if (p !== t.selectionEnd) return;
+  const a = v.lastIndexOf('\n', p - 1) + 1, zeile = v.slice(a, (v.indexOf('\n', p) + 1 || v.length + 1) - 1);
+  const m = zeile.match(NR);
+  if (!m || p < a + m[0].length) return;
+  e.preventDefault();
+  if (!zeile.slice(m[0].length).trim()){
+    t.setRangeText('', a, a + zeile.length, 'start'); t.setSelectionRange(a, a); /* execCommand setzt den Cursor hier falsch */
+  } else {
+    einfuegen(t, '\n' + m[1] + (+m[2] + 1) + '. ');
+  }
+  const nachher = t.value, caret = t.selectionEnd, gezaehlt = neuZaehlen(nachher);
+  if (gezaehlt !== nachher) textSetzen(t, gezaehlt, caretNachZaehlen(nachher, gezaehlt, caret));
+  else geaendert();
+});
+
+/* ---------- eingehende Daten ---------- */
+function empfange(liste){
+  const gesehen = new Set();
+  for (const d of liste){
+    if (!d || !d.id) continue;
+    gesehen.add(d.id);
+    if (pending.has(d.id)) continue; /* eigene Eingabe hat Vorrang */
+    notes.set(d.id, sauber(d));
+  }
+  for (const [id, n] of notes) if (!gesehen.has(id) && !n.neu && !pending.has(id)){ notes.delete(id); if (id === cur) schliesse(); }
+  geladen = true;
+  zeichneListe();
+  if (cur && notes.has(cur)) fuelle(notes.get(cur));
+  zeigeStatus();
+}
+function lokalStarten(){
+  if (abmeldenSnap){ abmeldenSnap(); abmeldenSnap = null; }
+  modus = 'lokal'; col = null;
+  for (const [id, n] of notes) if (!n.neu) notes.delete(id);
+  empfange(Object.values(lokalLesen()));
+}
+
+/* ---------- Cloud (Google-Anmeldung wie beim Kalorien-Tracker) ---------- */
+let fbLaden = null;
+function fbBereit(){
+  return fbLaden = fbLaden || Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(x => import(FB + x))).then(([a, au, fs]) => {
+    const app = a.initializeApp(CFG);
+    let db;
+    try { db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
+    catch { db = fs.getFirestore(app); }
+    fb = { au, fs, auth: au.getAuth(app), db };
+    au.getRedirectResult(fb.auth).catch(e => { fehlerText = 'Anmeldung fehlgeschlagen'; zeigeStatus(); });
+    au.onAuthStateChanged(fb.auth, nutzerGeaendert);
+    return fb;
+  }).catch(e => { fbLaden = null; throw e; });
+}
+async function nutzerGeaendert(u){
+  nutzer = u || null; fehlerText = '';
+  if (!u){ lokalStarten(); return; }
+  if (abmeldenSnap) abmeldenSnap();
+  col = fb.fs.collection(fb.db, 'nutzer', u.uid, 'notizen');
+  /* was vorher nur auf diesem Gerät lag, wandert jetzt in die Cloud */
+  const lokal = Object.values(lokalLesen());
+  if (lokal.length){
+    try {
+      const b = fb.fs.writeBatch(fb.db);
+      lokal.forEach(n => b.set(fb.fs.doc(col, n.id), sauber(n)));
+      await b.commit();
+      lokalSchreiben({});
+    } catch (e) { fehler(e); }
+  }
+  modus = 'cloud';
+  for (const [id, n] of notes) if (!n.neu) notes.delete(id);
+  abmeldenSnap = fb.fs.onSnapshot(col, { includeMetadataChanges: true }, s => {
+    wartend = s.metadata.hasPendingWrites; ausCache = s.metadata.fromCache;
+    empfange(s.docs.map(d => ({ ...d.data(), id: d.id })));
+  }, fehler);
+  zeigeStatus();
+}
+async function anmelden(){
+  fehlerText = '';
+  try {
+    await fbBereit();
+    const p = new fb.au.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+    try { await fb.au.signInWithPopup(fb.auth, p); }
+    catch (e) {
+      if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e.code)) await fb.au.signInWithRedirect(fb.auth, p);
+      else if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) throw e;
+    }
+  } catch (e) { fehlerText = 'Anmeldung fehlgeschlagen'; zeigeStatus(); }
+}
+async function abmelden(){
+  allesSchreiben();
+  try { await fb.au.signOut(fb.auth); } catch {}
+}
+
+/* ---------- Konto-Fenster ---------- */
+let kAktion = null;
+function kontoZeigen(){
+  const d = $('#konto');
+  if (gesperrt){
+    $('#kTitel').textContent = 'Testmodus';
+    $('#kText').textContent = 'In diesem Testfenster ist der Abgleich gesperrt, damit keine Testdaten in deine Cloud gelangen. Öffne die App über ihre Internetadresse.';
+    $('#kAktion').hidden = true;
+  } else if (nutzer){
+    $('#kTitel').textContent = 'Abgleich ist an';
+    $('#kText').textContent = 'Angemeldet als ' + (nutzer.email || 'Google-Konto') + '. Deine Notizen sind auf allen Geräten gleich, auf denen du so angemeldet bist.';
+    $('#kAktion').hidden = false; $('#kAktion').textContent = 'Abmelden'; kAktion = abmelden;
+  } else {
+    $('#kTitel').textContent = 'PC und Handy abgleichen';
+    $('#kText').textContent = 'Melde dich mit deinem Google-Konto an, mit demselben wie beim Kalorien-Tracker. Notizen, die bisher nur auf diesem Gerät liegen, werden dabei mitgenommen.';
+    $('#kAktion').hidden = false; $('#kAktion').textContent = 'Mit Google anmelden'; kAktion = anmelden;
+  }
+  d.showModal();
+}
+$('#status').addEventListener('click', kontoZeigen);
+$('#kZu').addEventListener('click', () => $('#konto').close());
+$('#kAktion').addEventListener('click', () => { $('#konto').close(); if (kAktion) kAktion(); });
+$('#konto').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+/* ---------- Löschen mit Rückgängig ---------- */
+let geloescht = null, toastTimer;
+function loesche(){
+  const n = notes.get(cur); if (!n) return;
+  clearTimeout(pending.get(cur)); pending.delete(cur);
+  notes.delete(cur);
+  if (!n.neu) entfernen(n.id);
+  geloescht = n; zurueck();
+  $('#toastText').textContent = '„' + titelVon(n).slice(0, 30) + '“ gelöscht';
+  $('#toast').classList.add('zeig');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('#toast').classList.remove('zeig'); geloescht = null; }, 7000);
+}
+$('#rueck').addEventListener('click', () => {
+  if (!geloescht) return;
+  const n = geloescht; geloescht = null;
+  $('#toast').classList.remove('zeig');
+  if (leer(n)) return;
+  n.neu = false; notes.set(n.id, n); plane(n.id, true); oeffne(n.id);
+});
+
+/* ---------- Bedienung ---------- */
+function neueNotiz(){
+  const t = Date.now(), id = neueId();
+  notes.set(id, { id, title: '', text: '', prio: 0, pinned: false, created: t, updated: t, neu: true });
+  suche = ''; $('#suche').value = '';
+  oeffne(id, '#titel');
+}
+$('#neu').addEventListener('click', neueNotiz);
+$('#fab').addEventListener('click', neueNotiz);
+$('#eintraege').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) oeffne(b.dataset.id); });
+$('#titel').addEventListener('input', geaendert);
+$('#text').addEventListener('input', geaendert);
+$('#titel').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#text').focus(); } });
+$('#zurueck').addEventListener('click', () => zurueck());
+$('#loeschen').addEventListener('click', loesche);
+$('#pin').addEventListener('click', () => {
+  const n = notes.get(cur); if (!n) return;
+  n.pinned = !n.pinned; n.updated = Date.now();
+  if (!leer(n)) plane(cur, true);
+  fuelle(n); zeichneListe();
+});
+document.querySelector('.prioWahl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const n = notes.get(cur); if (!n) return;
+  n.prio = +b.dataset.p; n.updated = Date.now();
+  if (!leer(n)) plane(cur, true);
+  fuelle(n); zeichneListe();
+});
+document.querySelector('.sort').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setzeSortierung(b.dataset.s); });
+$('#suche').addEventListener('input', e => { suche = e.target.value; zeichneListe(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && cur && !$('#konto').open && matchMedia('(max-width:760px)').matches) zurueck();
+});
+/* Zurück-Taste am Handy schließt die Notiz statt die App */
+addEventListener('popstate', () => { if (cur) schliesse(); });
+function zurueck(){ if (history.state && history.state.notiz) history.back(); else schliesse(); }
+
+/* ---------- Selbst-Update: neue Version laden, wenn die App wieder in den Vordergrund kommt ---------- */
+let letzterBlick = 0;
+async function updatePruefen(){
+  if (imTest || Date.now() - letzterBlick < 60000) return;
+  letzterBlick = Date.now();
+  try {
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-cache' });
+    const lm = Date.parse(r.headers.get('Last-Modified') || '');
+    if (lm && lm > Date.parse(document.lastModified) + 1000 && !pending.size && document.activeElement?.tagName !== 'TEXTAREA' && document.activeElement?.tagName !== 'INPUT') location.reload();
+  } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updatePruefen(); });
+
+/* ---------- Start ---------- */
+setzeSortierung(sortierung);
+if (gesperrt){ lokalStarten(); }
+else {
+  lokalStarten(); modus = 'start'; zeigeStatus();
+  fbBereit().catch(() => { modus = 'lokal'; zeigeStatus(); });
+}
+if ('serviceWorker' in navigator && window.isSecureContext && !imTest) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
