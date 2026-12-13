@@ -67,6 +67,9 @@ main{flex:1;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr)
 .prio::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
 .p3{color:var(--p3)}.p2{color:var(--p2)}.p1{color:var(--p1)}
 .leer{color:var(--mute);padding:28px 12px;text-align:center}
+#hinweis{margin:10px 12px 0;padding:12px 14px;border-radius:12px;background:light-dark(#fff4e5,#2e2414);border:1px solid light-dark(#f3c98b,#6b4b1c);font-size:14px;line-height:1.45}
+#hinweis b{display:block;margin-bottom:2px}
+#hinweis .knopf{margin-top:10px;min-height:40px;width:100%}
 .stand{font-size:12px;color:var(--mute);padding:8px 16px;border-top:1px solid var(--line)}
 
 /* Editor */
@@ -127,6 +130,11 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
 </header>
 <main>
  <section id="liste">
+  <div id="hinweis" hidden role="alert">
+   <b>Nicht angemeldet</b>
+   Deine Notizen werden gespeichert, aber nur in diesem Browser. Auf dem Handy und in anderen Browsern erscheinen sie erst, wenn du dich hier anmeldest.
+   <button class="knopf" id="hinweisAnmelden">Mit Google anmelden</button>
+  </div>
   <div class="werkzeug">
    <label class="suche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="suche" type="search" placeholder="Suchen" aria-label="Notizen durchsuchen"></label>
    <div class="sort" role="group" aria-label="Sortieren">
@@ -136,7 +144,7 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
    </div>
   </div>
   <div id="eintraege"><p class="leer">Lädt …</p></div>
-  <div class="stand">Stand 12.12.2026 · Vorschlag 2</div>
+  <div class="stand">Stand 13.12.2026 · Vorschlag 2.1</div>
  </section>
  <section id="editor">
   <div id="nichts">
@@ -221,13 +229,14 @@ function fehler(e){ fehlerText = (e && e.code === 'permission-denied') ? 'Zugrif
 /* ---------- Status oben ---------- */
 function status(t, art){ const s = $('#status'); s.className = art || ''; s.querySelector('span').textContent = t; }
 function zeigeStatus(){
+  $('#hinweis').hidden = !(modus === 'lokal' && !gesperrt);
   if (fehlerText) return status(fehlerText, 'warn');
   if (modus === 'start') return status('Startet …');
-  if (modus === 'lokal') return status(gesperrt ? 'Testmodus, ohne Abgleich' : 'Nur dieses Gerät · Anmelden', 'warn');
   if (pending.size) return status('Speichert …');
-  if (wartend && !navigator.onLine) return status('Offline · wird nachgeholt', 'warn');
+  if (modus === 'lokal') return status(gesperrt ? 'Testmodus, ohne Abgleich' : 'Gespeichert · nur dieser Browser', 'warn');
+  if (wartend && !navigator.onLine) return status('Gespeichert · Abgleich wenn online', 'warn');
   if (wartend) return status('Gleicht ab …');
-  status(navigator.onLine ? 'Abgeglichen' : 'Offline', navigator.onLine ? 'ok' : 'warn');
+  status(navigator.onLine ? 'Gespeichert · abgeglichen' : 'Gespeichert · offline', navigator.onLine ? 'ok' : 'warn');
 }
 addEventListener('online', zeigeStatus); addEventListener('offline', zeigeStatus);
 
@@ -338,7 +347,7 @@ function geaendert(){
 }
 function plane(id, sofort){
   clearTimeout(pending.get(id));
-  pending.set(id, setTimeout(() => schreibe(id), sofort ? 0 : 600));
+  pending.set(id, setTimeout(() => schreibe(id), sofort ? 0 : 300));
   zeigeStatus();
 }
 function schreibe(id){
@@ -348,7 +357,12 @@ function schreibe(id){
   zeigeStatus();
 }
 function allesSchreiben(){ for (const id of [...pending.keys()]) { clearTimeout(pending.get(id)); schreibe(id); } }
+/* beim Schließen, Wegwechseln oder Verlassen eines Feldes sofort schreiben */
 addEventListener('pagehide', allesSchreiben);
+addEventListener('beforeunload', allesSchreiben);
+addEventListener('blur', allesSchreiben);
+$('#titel').addEventListener('blur', allesSchreiben);
+$('#text').addEventListener('blur', allesSchreiben);
 document.addEventListener('visibilitychange', () => { if (document.hidden) allesSchreiben(); });
 
 /* ---------- Nummerierung im Text ---------- */
@@ -508,6 +522,7 @@ function kontoZeigen(){
   d.showModal();
 }
 $('#status').addEventListener('click', kontoZeigen);
+$('#hinweisAnmelden').addEventListener('click', anmelden);
 $('#kZu').addEventListener('click', () => $('#konto').close());
 $('#kAktion').addEventListener('click', () => { $('#konto').close(); if (kAktion) kAktion(); });
 $('#konto').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
