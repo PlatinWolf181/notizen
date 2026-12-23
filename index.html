@@ -18,7 +18,8 @@
 --bg:light-dark(#f4f5f7,#101113);--fl:light-dark(#ffffff,#16181b);--ink:light-dark(#1d2024,#e7e9ec);
 --mute:light-dark(#6a717b,#959ba4);--line:light-dark(#e3e6ea,#272a2f);--hov:light-dark(#f0f2f5,#1e2125);
 --akz:light-dark(#2f63d8,#7aa5ff);--akzbg:light-dark(#eaf0fd,#1c2638);--akzink:light-dark(#ffffff,#0f1420);
---p3:light-dark(#d23b30,#ff7b70);--p2:light-dark(#d98a00,#f2b445);--p1:light-dark(#5b8bd9,#86a9e6);
+--p3:light-dark(#d0302a,#ff7b70);--p25:light-dark(#d9620f,#ff9d57);--p2:light-dark(#b98500,#ecc048);--p15:light-dark(#1f9384,#5cc9bb);--p1:light-dark(#4f7fd0,#86a9e6);
+--rot:light-dark(#d0302a,#b93a32);
 --schatten:0 1px 2px light-dark(#0000000d,#0000004d)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -54,9 +55,15 @@ main{flex:1;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr)
 .sort{display:flex;gap:4px;background:var(--hov);border-radius:10px;padding:3px}
 .sort button{flex:1;border:0;background:none;border-radius:8px;min-height:34px;font-size:14px;color:var(--mute);font-weight:500}
 .sort button[aria-pressed=true]{background:var(--fl);color:var(--ink);box-shadow:var(--schatten);font-weight:600}
-#eintraege{overflow-y:auto;flex:1;padding:4px 12px 96px}
+#anzahl{font-size:13px;font-weight:600;color:var(--mute);padding:2px 4px 0;min-height:22px}
+#eintraege{overflow-y:auto;overflow-x:hidden;flex:1;padding:4px 12px 96px}
 #eintraege h2{font-size:12px;font-weight:600;color:var(--mute);margin:14px 4px 6px;text-transform:none}
-.item{display:block;width:100%;text-align:left;background:var(--fl);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:0 0 7px;box-shadow:var(--schatten)}
+.item{display:block;width:100%;text-align:left;background:var(--fl);border:1px solid var(--line);border-radius:12px;padding:11px 13px;box-shadow:var(--schatten);position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.zeile{position:relative;margin:0 0 7px;border-radius:12px}
+.zeile.wisch{background:var(--hov)}
+.zeile.wisch::before{content:"Löschen";position:absolute;right:18px;top:50%;translate:0 -50%;font-size:14px;font-weight:600;color:var(--mute)}
+.zeile.wisch.bereit{background:var(--rot)}
+.zeile.wisch.bereit::before{color:#fff}
 .item:hover{border-color:light-dark(#cdd2d9,#363a40)}
 .item.on{border-color:var(--akz);box-shadow:0 0 0 1px var(--akz)}
 .item b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -65,7 +72,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr)
 .meta svg{width:13px;height:13px}
 .prio{display:inline-flex;align-items:center;gap:5px;font-weight:600}
 .prio::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.p3{color:var(--p3)}.p2{color:var(--p2)}.p1{color:var(--p1)}
+.p3{color:var(--p3)}.p25{color:var(--p25)}.p2{color:var(--p2)}.p15{color:var(--p15)}.p1{color:var(--p1)}
 .leer{color:var(--mute);padding:28px 12px;text-align:center}
 #hinweis{margin:10px 12px 0;padding:12px 14px;border-radius:12px;background:light-dark(#fff4e5,#2e2414);border:1px solid light-dark(#f3c98b,#6b4b1c);font-size:14px;line-height:1.45}
 #hinweis b{display:block;margin-bottom:2px}
@@ -85,7 +92,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr)
 .prioWahl button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
 .prioWahl button[data-p="0"]{--c:var(--ink)}
 .prioWahl button[data-p="0"]::before{display:none}
-.prioWahl button.p1{--c:var(--p1)}.prioWahl button.p2{--c:var(--p2)}.prioWahl button.p3{--c:var(--p3)}
+.prioWahl button.p1{--c:var(--p1)}.prioWahl button.p15{--c:var(--p15)}.prioWahl button.p2{--c:var(--p2)}.prioWahl button.p25{--c:var(--p25)}.prioWahl button.p3{--c:var(--p3)}
 .prioWahl button[aria-pressed=true]{color:var(--c);border-color:var(--c);background:var(--hov);font-weight:600}
 #text{border:0;background:none;flex:1;min-height:55vh;resize:none;font-size:17px;line-height:1.7;outline:none;padding:0}
 #titel::placeholder,#text::placeholder{color:var(--mute)}
@@ -99,7 +106,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr)
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 0;background:var(--ink);color:var(--fl);border-radius:12px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:12px;box-shadow:0 6px 24px #0004;z-index:5;max-width:calc(100vw - 32px)}
 #toast.zeig{display:flex}
 #toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#toast button{background:none;border:0;color:var(--akz);font-weight:700;min-height:40px;padding:0 12px;filter:brightness(1.4)}
+#toast button{background:none;border:0;color:light-dark(#8fb2ff,#2453c4);font-weight:700;min-height:44px;padding:0 12px}
 
 dialog{border:0;border-radius:16px;padding:22px;max-width:min(420px,calc(100vw - 32px));background:var(--fl);color:var(--ink);box-shadow:0 20px 60px #0005}
 dialog::backdrop{background:#0006}
@@ -116,10 +123,12 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
  #liste{border-right:0}
  #neu{display:none}
  #fab{display:grid}
+ body:not(.edit) #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+ .prioWahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .prioWahl button{min-height:40px;padding:0 6px;justify-content:center;white-space:nowrap}
  .schreib{padding-top:14px}
  #titel{font-size:23px}
 }
-@media(prefers-reduced-motion:no-preference){.item,.sort button{transition:background .12s,border-color .12s}}
 </style>
 </head>
 <body>
@@ -142,9 +151,10 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
     <button data-s="prio" aria-pressed="false">Priorität</button>
     <button data-s="abc" aria-pressed="false">A–Z</button>
    </div>
+   <div id="anzahl"></div>
   </div>
   <div id="eintraege"><p class="leer">Lädt …</p></div>
-  <div class="stand">Stand 13.12.2026 · Vorschlag 2.1</div>
+  <div class="stand">Stand 23.12.2026 · Vorschlag 2.2</div>
  </section>
  <section id="editor">
   <div id="nichts">
@@ -164,7 +174,9 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
     <div class="prioWahl" role="group" aria-label="Priorität">
      <button data-p="0">Keine</button>
      <button data-p="1" class="p1">Niedrig</button>
+     <button data-p="1.5" class="p15">Eher niedrig</button>
      <button data-p="2" class="p2">Mittel</button>
+     <button data-p="2.5" class="p25">Eher hoch</button>
      <button data-p="3" class="p3">Hoch</button>
     </div>
     <textarea id="text" placeholder="Notiz schreiben …" aria-label="Notiztext"></textarea>
@@ -188,7 +200,8 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
 {
 const $ = s => document.querySelector(s);
 const PIN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M11 13h2v8h-2z"/></svg>';
-const PRIO = ['', 'Niedrig', 'Mittel', 'Hoch'];
+/* Zwischenstufen liegen als 1.5 und 2.5 dazwischen, so behalten ältere Notizen (1, 2, 3) ihre Stufe */
+const PRIO = { 1: 'Niedrig', 1.5: 'Eher niedrig', 2: 'Mittel', 2.5: 'Eher hoch', 3: 'Hoch' };
 
 /* Firebase-Projekt des Kalorien-Trackers (gleiche Google-Anmeldung); Notizen liegen unter nutzer/{uid}/notizen */
 const CFG = {
@@ -255,6 +268,7 @@ const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 const sauber = d => ({ id: d.id, title: d.title || '', text: d.text || '', prio: +d.prio || 0, pinned: !!d.pinned, created: d.created || d.updated || Date.now(), updated: d.updated || Date.now() });
 
 /* ---------- Liste ---------- */
+let wisch = null, wischEnde = 0;
 const SORT = {
   zeit: (a, b) => b.updated - a.updated,
   prio: (a, b) => (b.prio - a.prio) || (b.updated - a.updated),
@@ -262,12 +276,16 @@ const SORT = {
 };
 function zeichneListe(){
   if (!geladen) return;
+  if (wisch && wisch.aktiv) return; /* wird nach dem Wischen nachgeholt */
+  wisch = null;
   const box = $('#eintraege');
   const q = suche.toLowerCase();
+  const gesamt = [...notes.values()].filter(n => !leer(n)).length;
   const alle = [...notes.values()]
     .filter(n => !(n.neu && leer(n)) || n.id === cur)
     .filter(n => !q || (n.title + '\n' + n.text).toLowerCase().includes(q))
     .sort(SORT[sortierung]);
+  $('#anzahl').textContent = (q ? alle.length + ' von ' : '') + gesamt + (gesamt === 1 ? ' Notiz' : ' Notizen');
   box.replaceChildren();
   if (!alle.length){
     const p = document.createElement('p'); p.className = 'leer';
@@ -285,10 +303,11 @@ function zeichneListe(){
       const zeilen = (n.text || '').split('\n').map(z => z.trim()).filter(Boolean);
       const s = document.createElement('span'); s.textContent = ((n.title || '').trim() ? zeilen[0] : zeilen[1]) || ' ';
       const m = document.createElement('div'); m.className = 'meta';
-      if (n.prio){ const p = document.createElement('span'); p.className = 'prio p' + n.prio; p.textContent = PRIO[n.prio]; m.append(p); }
+      if (PRIO[n.prio]){ const p = document.createElement('span'); p.className = 'prio p' + String(n.prio).replace('.', ''); p.textContent = PRIO[n.prio]; m.append(p); }
       if (n.pinned) m.insertAdjacentHTML('beforeend', PIN);
       m.append(zeitText(n.updated));
-      b.append(t, s, m); box.append(b);
+      b.append(t, s, m);
+      const z = document.createElement('div'); z.className = 'zeile'; z.append(b); box.append(z);
     }
   };
   gruppe('Angeheftet', gep); gruppe('Notizen', rest);
@@ -528,25 +547,63 @@ $('#kAktion').addEventListener('click', () => { $('#konto').close(); if (kAktion
 $('#konto').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
 /* ---------- Löschen mit Rückgängig ---------- */
-let geloescht = null, toastTimer;
-function loesche(){
-  const n = notes.get(cur); if (!n) return;
-  clearTimeout(pending.get(cur)); pending.delete(cur);
-  notes.delete(cur);
-  if (!n.neu) entfernen(n.id);
-  geloescht = n; zurueck();
-  $('#toastText').textContent = '„' + titelVon(n).slice(0, 30) + '“ gelöscht';
+/* geloescht sammelt alles, was gelöscht wurde, solange die Leiste zu sehen ist */
+let geloescht = [], ausEditor = false, toastTimer;
+function loesche(id, imEditor){
+  const n = notes.get(id); if (!n) return;
+  clearTimeout(pending.get(id)); pending.delete(id);
+  notes.delete(id);
+  if (!n.neu) entfernen(id);
+  if (id === cur) zurueck(); else zeichneListe();
+  zeigeStatus();
+  if (leer(n)) return;
+  geloescht.push(n); ausEditor = !!imEditor;
+  $('#toastText').textContent = geloescht.length > 1 ? geloescht.length + ' Notizen gelöscht' : '„' + titelVon(n).slice(0, 30) + '“ gelöscht';
   $('#toast').classList.add('zeig');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('#toast').classList.remove('zeig'); geloescht = null; }, 7000);
+  toastTimer = setTimeout(() => { $('#toast').classList.remove('zeig'); geloescht = []; }, 7000);
 }
 $('#rueck').addEventListener('click', () => {
-  if (!geloescht) return;
-  const n = geloescht; geloescht = null;
-  $('#toast').classList.remove('zeig');
-  if (leer(n)) return;
-  n.neu = false; notes.set(n.id, n); plane(n.id, true); oeffne(n.id);
+  const zurueckgeholt = geloescht; geloescht = [];
+  clearTimeout(toastTimer); $('#toast').classList.remove('zeig');
+  for (const n of zurueckgeholt){ n.neu = false; notes.set(n.id, n); plane(n.id, true); }
+  if (ausEditor && zurueckgeholt.length === 1) oeffne(zurueckgeholt[0].id); else zeichneListe();
 });
+
+/* ---------- Nach links wischen = löschen (Finger oder Maus) ---------- */
+$('#eintraege').addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button || (wisch && wisch.aktiv)) return;
+  const el = e.target.closest('.item'); if (!el) return;
+  wisch = { id: el.dataset.id, el, zeile: el.parentElement, pid: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, aktiv: false };
+});
+addEventListener('pointermove', e => {
+  if (!wisch || wisch.fertig || e.pointerId !== wisch.pid) return;
+  const dx = e.clientX - wisch.x, dy = e.clientY - wisch.y;
+  if (!wisch.aktiv){
+    if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ wisch = null; return; } /* es wird gescrollt */
+    if (dx > -10 || Math.abs(dx) <= Math.abs(dy)) return;
+    wisch.aktiv = true; wisch.breite = wisch.el.offsetWidth;
+    wisch.zeile.classList.add('wisch'); wisch.el.style.transition = 'none';
+    try { wisch.el.setPointerCapture(e.pointerId); } catch {}
+  }
+  wisch.dx = Math.min(0, dx);
+  wisch.el.style.transform = 'translateX(' + wisch.dx + 'px)';
+  wisch.zeile.classList.toggle('bereit', -wisch.dx > wisch.breite * .35);
+});
+function wischLos(e, abbruch){
+  const w = wisch;
+  if (!w || w.fertig || e.pointerId !== w.pid) return;
+  if (!w.aktiv){ wisch = null; return; }
+  w.fertig = true; wischEnde = Date.now();
+  const weit = -w.dx > w.breite * .35, schwung = -w.dx > 70 && -w.dx / Math.max(1, e.timeStamp - w.t) > .7;
+  const weg = !abbruch && (weit || schwung);
+  w.zeile.classList.toggle('bereit', weg);
+  w.el.style.transition = 'transform .16s ease-out';
+  w.el.style.transform = weg ? 'translateX(-110%)' : '';
+  setTimeout(() => { wisch = null; if (weg) loesche(w.id); else zeichneListe(); }, 170);
+}
+addEventListener('pointerup', e => wischLos(e, false));
+addEventListener('pointercancel', e => wischLos(e, true));
 
 /* ---------- Bedienung ---------- */
 function neueNotiz(){
@@ -557,12 +614,15 @@ function neueNotiz(){
 }
 $('#neu').addEventListener('click', neueNotiz);
 $('#fab').addEventListener('click', neueNotiz);
-$('#eintraege').addEventListener('click', e => { const b = e.target.closest('.item'); if (b) oeffne(b.dataset.id); });
+$('#eintraege').addEventListener('click', e => {
+  if (Date.now() - wischEnde < 300) return; /* Loslassen nach dem Wischen öffnet die Notiz nicht */
+  const b = e.target.closest('.item'); if (b) oeffne(b.dataset.id);
+});
 $('#titel').addEventListener('input', geaendert);
 $('#text').addEventListener('input', geaendert);
 $('#titel').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('#text').focus(); } });
 $('#zurueck').addEventListener('click', () => zurueck());
-$('#loeschen').addEventListener('click', loesche);
+$('#loeschen').addEventListener('click', () => loesche(cur, true));
 $('#pin').addEventListener('click', () => {
   const n = notes.get(cur); if (!n) return;
   n.pinned = !n.pinned; n.updated = Date.now();
