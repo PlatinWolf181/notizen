@@ -163,7 +163,7 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
    <div id="anzahl"></div>
   </div>
   <div id="eintraege"><p class="leer">Lädt …</p></div>
-  <div class="stand">Stand 31.12.2026 · Vorschlag 2.4</div>
+  <div class="stand">Stand 31.12.2026 · Vorschlag 2.5</div>
  </section>
  <section id="editor">
   <div id="nichts">
@@ -315,7 +315,8 @@ function zeichneListe(){
     .filter(n => !q || (n.title + '\n' + n.text).toLowerCase().includes(q))
     .sort(SORT[sortierung]);
   const warten = [...notes.values()].filter(n => n.pause && !leer(n)).length;
-  $('#anzahl').textContent = (q ? alle.length + ' von ' : '') + gesamt + (gesamt === 1 ? ' Notiz' : ' Notizen') + (warten && !q ? ' · ' + warten + ' warten' : '');
+  const zahl = q ? gesamt : gesamt - warten; /* wartende zählen extra, bei der Suche zählt alles */
+  $('#anzahl').textContent = (q ? alle.length + ' von ' : '') + zahl + (zahl === 1 ? ' Notiz' : ' Notizen') + (warten && !q ? ' · ' + warten + ' warten' : '');
   box.replaceChildren();
   if (!alle.length){
     const p = document.createElement('p'); p.className = 'leer';
