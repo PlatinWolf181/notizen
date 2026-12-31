@@ -96,6 +96,13 @@ main{flex:1;display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr)
 .prioWahl button[aria-pressed=true]{color:var(--c);border-color:var(--c);background:var(--hov);font-weight:600}
 #prioInfo{margin:-6px 0 16px;font-size:13px;color:var(--mute)}
 .prio i{font-style:normal;font-weight:700}
+.item.wartet>b,.item.wartet>span{opacity:.55}
+.wart{display:inline-flex;align-items:center;gap:4px}
+.wart svg{width:12px;height:12px}
+.wieder{color:var(--akz);font-weight:600}
+.pauseWahl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pauseDatum{display:flex;align-items:center;gap:10px;margin-bottom:18px;color:var(--mute);font-size:15px}
+.pauseDatum input{flex:1;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:none;color:inherit;font:inherit}
 #text{border:0;background:none;flex:1;min-height:55vh;resize:none;font-size:17px;line-height:1.7;outline:none;padding:0}
 #titel::placeholder,#text::placeholder{color:var(--mute)}
 #nichts{flex:1;display:grid;place-content:center;justify-items:center;gap:16px;color:var(--mute);text-align:center;padding:24px}
@@ -156,7 +163,7 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
    <div id="anzahl"></div>
   </div>
   <div id="eintraege"><p class="leer">Lädt …</p></div>
-  <div class="stand">Stand 27.12.2026 · Vorschlag 2.3</div>
+  <div class="stand">Stand 31.12.2026 · Vorschlag 2.4</div>
  </section>
  <section id="editor">
   <div id="nichts">
@@ -168,6 +175,7 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
     <button class="ico" id="zurueck" aria-label="Zurück zur Liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <time id="zeit"></time>
     <button class="ico" id="nummer" aria-label="Nummerieren" title="Zeilen nummerieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1V9M3.6 14.2c.3-.7 1-1.2 1.8-1.2 1 0 1.6.6 1.6 1.4 0 1.3-3.4 2.4-3.4 3.6H7" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+    <button class="ico" id="pause" aria-label="Pausieren" title="Pausieren bis …"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3v3l4 6-4 6v3M16 3v3l-4 6 4 6v3"/></svg></button>
     <button class="ico" id="pin" aria-label="Anheften" title="Oben anheften"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8" stroke-linecap="round"/></svg></button>
     <button class="ico" id="loeschen" aria-label="Löschen" title="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
    </div>
@@ -190,6 +198,22 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
 <button id="fab" aria-label="Neue Notiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div id="toast" role="status"><span id="toastText"></span><button id="rueck">Rückgängig</button></div>
 
+<dialog id="pauseDlg">
+ <h3>Pausieren bis …</h3>
+ <p>Die Notiz wartet unten in der Liste, ihre Priorität steigt so lange nicht. Am gewählten Tag ist sie wieder normal da, mit dem Hinweis „Wieder da“.</p>
+ <div class="pauseWahl">
+  <button class="knopf zweit" data-t="3">3 Tage</button>
+  <button class="knopf zweit" data-t="7">1 Woche</button>
+  <button class="knopf zweit" data-t="14">2 Wochen</button>
+  <button class="knopf zweit" data-t="30">1 Monat</button>
+ </div>
+ <label class="pauseDatum">Datum <input type="date" id="pauseTag"></label>
+ <div class="reihe">
+  <button class="knopf zweit" id="pauseEnde" hidden>Pause beenden</button>
+  <button class="knopf zweit" id="pauseOhne">Ohne Datum</button>
+  <button class="knopf zweit" id="pauseZu">Abbrechen</button>
+ </div>
+</dialog>
 <dialog id="konto">
  <h3 id="kTitel">Abgleich</h3>
  <p id="kText"></p>
@@ -204,6 +228,8 @@ dialog p{margin:0 0 16px;color:var(--mute);font-size:15px}
 const $ = s => document.querySelector(s);
 const PIN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M11 13h2v8h-2z"/></svg>';
 /* Zwischenstufen liegen als 1.5 und 2.5 dazwischen, so behalten ältere Notizen (1, 2, 3) ihre Stufe */
+const SANDUHR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3v3l4 6-4 6v3M16 3v3l-4 6 4 6v3"/></svg>';
+const tag = t => new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
 const PRIO = { 1: 'Niedrig', 1.5: 'Eher niedrig', 2: 'Mittel', 2.5: 'Eher hoch', 3: 'Hoch' };
 
 /* Firebase-Projekt des Kalorien-Trackers (gleiche Google-Anmeldung); Notizen liegen unter nutzer/{uid}/notizen */
@@ -268,7 +294,7 @@ function zeitText(t){
   return d.toLocaleDateString('de-DE', d.getFullYear() === h.getFullYear() ? { day: 'numeric', month: 'short' } : { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 const neueId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const sauber = d => ({ id: d.id, title: d.title || '', text: d.text || '', prio: +d.prio || 0, pinned: !!d.pinned, prioSeit: +d.prioSeit || 0, hochAm: +d.hochAm || 0, created: d.created || d.updated || Date.now(), updated: d.updated || Date.now() });
+const sauber = d => ({ id: d.id, title: d.title || '', text: d.text || '', prio: +d.prio || 0, pinned: !!d.pinned, prioSeit: +d.prioSeit || 0, hochAm: +d.hochAm || 0, pause: !!d.pause, pauseBis: +d.pauseBis || 0, wiederAm: +d.wiederAm || 0, created: d.created || d.updated || Date.now(), updated: d.updated || Date.now() });
 
 /* ---------- Liste ---------- */
 let wisch = null, wischEnde = 0;
@@ -288,32 +314,36 @@ function zeichneListe(){
     .filter(n => !(n.neu && leer(n)) || n.id === cur)
     .filter(n => !q || (n.title + '\n' + n.text).toLowerCase().includes(q))
     .sort(SORT[sortierung]);
-  $('#anzahl').textContent = (q ? alle.length + ' von ' : '') + gesamt + (gesamt === 1 ? ' Notiz' : ' Notizen');
+  const warten = [...notes.values()].filter(n => n.pause && !leer(n)).length;
+  $('#anzahl').textContent = (q ? alle.length + ' von ' : '') + gesamt + (gesamt === 1 ? ' Notiz' : ' Notizen') + (warten && !q ? ' · ' + warten + ' warten' : '');
   box.replaceChildren();
   if (!alle.length){
     const p = document.createElement('p'); p.className = 'leer';
     p.textContent = q ? 'Nichts gefunden.' : 'Noch keine Notizen. Mit „+“ legst du eine an.';
     box.append(p); return;
   }
-  const gep = alle.filter(n => n.pinned), rest = alle.filter(n => !n.pinned);
+  const gep = alle.filter(n => n.pinned && !n.pause), rest = alle.filter(n => !n.pinned && !n.pause), wart = alle.filter(n => n.pause);
+  const mehrere = [gep, rest, wart].filter(l => l.length).length > 1;
   const gruppe = (name, liste) => {
     if (!liste.length) return;
-    if (gep.length){ const h = document.createElement('h2'); h.textContent = name; box.append(h); }
+    if (mehrere){ const h = document.createElement('h2'); h.textContent = name; box.append(h); }
     for (const n of liste){
       const b = document.createElement('button');
-      b.className = 'item' + (n.id === cur ? ' on' : ''); b.dataset.id = n.id;
+      b.className = 'item' + (n.id === cur ? ' on' : '') + (n.pause ? ' wartet' : ''); b.dataset.id = n.id;
       const t = document.createElement('b'); t.textContent = titelVon(n);
       const zeilen = (n.text || '').split('\n').map(z => z.trim()).filter(Boolean);
       const s = document.createElement('span'); s.textContent = ((n.title || '').trim() ? zeilen[0] : zeilen[1]) || ' ';
       const m = document.createElement('div'); m.className = 'meta';
       if (PRIO[n.prio]){ const p = document.createElement('span'); p.className = 'prio p' + String(n.prio).replace('.', ''); p.textContent = PRIO[n.prio]; if (n.hochAm){ const i = document.createElement('i'); i.textContent = ' ↑'; p.title = 'Automatisch hochgestuft'; p.append(i); } m.append(p); }
+      if (n.pause){ const w = document.createElement('span'); w.className = 'wart'; w.innerHTML = SANDUHR; w.append(n.pauseBis ? 'bis ' + tag(n.pauseBis) : 'wartet'); m.append(w); }
+      if (n.wiederAm && !n.pause){ const w = document.createElement('span'); w.className = 'wieder'; w.textContent = 'Wieder da'; m.append(w); }
       if (n.pinned) m.insertAdjacentHTML('beforeend', PIN);
       m.append(zeitText(n.updated));
       b.append(t, s, m);
       const z = document.createElement('div'); z.className = 'zeile'; z.append(b); box.append(z);
     }
   };
-  gruppe('Angeheftet', gep); gruppe('Notizen', rest);
+  gruppe('Angeheftet', gep); gruppe('Notizen', rest); gruppe('Wartet', wart);
 }
 function setzeSortierung(s){
   sortierung = SORT[s] ? s : 'zeit';
@@ -334,15 +364,19 @@ function fuelle(n){
   $('#pin').classList.toggle('an', !!n.pinned);
   $('#pin').setAttribute('aria-pressed', !!n.pinned);
   document.querySelectorAll('.prioWahl button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === (n.prio || 0)));
-  const info = [], tag = t => new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
-  if (n.hochAm && n.prio > 0) info.push('Am ' + tag(n.hochAm) + ' automatisch hochgestuft');
-  if (n.prio > 0 && n.prio < 3) info.push('steigt am ' + tag((n.prioSeit || Date.now()) + WOCHE) + ' auf „' + PRIO[Math.min(3, n.prio + .5)] + '“');
+  $('#pause').classList.toggle('an', !!n.pause); $('#pause').setAttribute('aria-pressed', !!n.pause);
+  const info = [];
+  if (n.pause) info.push('Wartet ' + (n.pauseBis ? 'bis ' + tag(n.pauseBis) : 'ohne Datum') + ' · Priorität steigt so lange nicht');
+  else if (n.hochAm && n.prio > 0) info.push('Am ' + tag(n.hochAm) + ' automatisch hochgestuft');
+  if (!n.pause && n.prio > 0 && n.prio < 3) info.push('steigt am ' + tag((n.prioSeit || Date.now()) + WOCHE) + ' auf „' + PRIO[Math.min(3, n.prio + .5)] + '“');
   const t = info.join(' · ');
   $('#prioInfo').textContent = t ? t[0].toUpperCase() + t.slice(1) : ''; $('#prioInfo').hidden = !t;
 }
 function oeffne(id, fokus){
   weg(id);
   cur = id;
+  const o = notes.get(id);
+  if (o && o.wiederAm){ o.wiederAm = 0; if (!o.neu) felderSpeichern(id, { wiederAm: 0 }); }
   $('#nichts').hidden = true; $('#offen').hidden = false;
   document.body.classList.add('edit');
   if (!(history.state && history.state.notiz)) try { history.pushState({ notiz: 1 }, ''); } catch {}
@@ -480,7 +514,13 @@ function hochstufen(){
   if (modus === 'start' || (modus === 'cloud' && ausCache)) return; /* nur mit frischem Stand aus der Cloud */
   const jetzt = Date.now(); let neu = false;
   for (const n of notes.values()){
-    if (n.neu || leer(n) || pending.has(n.id) || !(n.prio > 0 && n.prio < 3)) continue;
+    if (n.neu || leer(n) || pending.has(n.id)) continue;
+    if (n.pause){
+      if (!n.pauseBis || jetzt < n.pauseBis) continue; /* wartet noch, Priorität bleibt */
+      n.pause = false; n.prioSeit = n.pauseBis; n.wiederAm = n.pauseBis; n.pauseBis = 0; /* die 7 Tage beginnen am Ende der Pause */
+      felderSpeichern(n.id, { pause: false, pauseBis: 0, prioSeit: n.prioSeit, wiederAm: n.wiederAm }); neu = true;
+    }
+    if (!(n.prio > 0 && n.prio < 3)) continue;
     if (!n.prioSeit){ n.prioSeit = jetzt; felderSpeichern(n.id, { prioSeit: jetzt }); continue; } /* ältere Notizen: Uhr läuft ab jetzt */
     const wochen = Math.floor((jetzt - n.prioSeit) / WOCHE);
     if (wochen < 1) continue;
@@ -660,6 +700,37 @@ $('#pin').addEventListener('click', () => {
   if (!leer(n)) plane(cur, true);
   fuelle(n); zeichneListe();
 });
+/* Pause: Notiz wartet bis zu einem Tag (oder ohne Datum), Priorität steigt so lange nicht */
+const tagBeginn = d => { d = new Date(d); d.setHours(0, 0, 0, 0); return d; };
+const isoTag = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function pausiere(bis){ /* bis: Zeitpunkt, 0 = ohne Datum, null = Pause beenden */
+  const n = notes.get(cur); if (!n) return;
+  if (bis === null){ n.pause = false; n.pauseBis = 0; n.prioSeit = Date.now(); }
+  else { n.pause = true; n.pauseBis = bis; }
+  n.wiederAm = 0; n.updated = Date.now();
+  if (!leer(n)) plane(cur, true);
+  $('#pauseDlg').close(); fuelle(n); zeichneListe();
+}
+$('#pause').addEventListener('click', () => {
+  const n = notes.get(cur); if (!n) return;
+  const morgen = tagBeginn(Date.now()); morgen.setDate(morgen.getDate() + 1);
+  $('#pauseTag').min = isoTag(morgen);
+  $('#pauseTag').value = n.pause && n.pauseBis ? isoTag(new Date(n.pauseBis)) : '';
+  $('#pauseEnde').hidden = !n.pause;
+  $('#pauseDlg').showModal();
+});
+document.querySelector('.pauseWahl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = tagBeginn(Date.now()); d.setDate(d.getDate() + +b.dataset.t); pausiere(d.getTime());
+});
+$('#pauseTag').addEventListener('change', e => {
+  const [j, m, t] = (e.target.value || '').split('-').map(Number); if (!j) return;
+  const d = new Date(j, m - 1, t); if (d > Date.now()) pausiere(d.getTime());
+});
+$('#pauseOhne').addEventListener('click', () => pausiere(0));
+$('#pauseEnde').addEventListener('click', () => pausiere(null));
+$('#pauseZu').addEventListener('click', () => $('#pauseDlg').close());
+$('#pauseDlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 document.querySelector('.prioWahl').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const n = notes.get(cur); if (!n) return;
@@ -670,7 +741,7 @@ document.querySelector('.prioWahl').addEventListener('click', e => {
 document.querySelector('.sort').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setzeSortierung(b.dataset.s); });
 $('#suche').addEventListener('input', e => { suche = e.target.value; zeichneListe(); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && cur && !$('#konto').open && matchMedia('(max-width:760px)').matches) zurueck();
+  if (e.key === 'Escape' && cur && !document.querySelector('dialog[open]') && matchMedia('(max-width:760px)').matches) zurueck();
 });
 /* Zurück-Taste am Handy schließt die Notiz statt die App */
 addEventListener('popstate', () => { if (cur) schliesse(); });
